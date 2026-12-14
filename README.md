@@ -75,3 +75,9 @@ python -m unittest -v test_storage
 ```
 
 存储测试使用临时目录。更多操作说明与接口清单见[项目手册](READ.md)。
+
+## 开源协议
+
+LaunchDeck 采用 [MIT License](./LICENSE)，允许自由使用、修改、二次开发和商用。分发软件副本或其重要部分时，请保留原始版权声明和许可声明。
+
+Copyright (c) 2026 badguy2015

@@ -144,7 +144,7 @@ LaunchDeck/
 ├── config/
 │   └── entries.example.json  可公开的初始模板
 ├── data/           默认个人数据目录，首次启动生成
-│   ├── entries.json         当前入口
+│   ├── entries.json         唯一生效的个人配置
 │   └── backups/             自动快照
 ├── .gitignore      本地数据排除规则
 ├── .gitattributes  文本换行和图片文件规则
