@@ -1,0 +1,36 @@
+[
+  {
+    "id": "github",
+    "name": "GitHub",
+    "type": "site",
+    "category": "网站",
+    "description": "代码托管",
+    "target": "https://github.com/",
+    "pin": true
+  },
+  {
+    "id": "chatgpt",
+    "name": "ChatGPT",
+    "type": "site",
+    "category": "网站",
+    "description": "AI 助手",
+    "target": "https://chatgpt.com/"
+  },
+  {
+    "id": "project",
+    "name": "启航项目目录",
+    "type": "folder",
+    "category": "文件夹",
+    "description": "打开 LaunchDeck 所在目录",
+    "target": "."
+  },
+  {
+    "id": "demo",
+    "name": "验证脚本运行",
+    "type": "script",
+    "category": "脚本",
+    "description": "测试运行日志",
+    "target": "demo.py",
+    "confirm": true
+  }
+]

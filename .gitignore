@@ -1,0 +1,15 @@
+# Personal data, including legacy and custom workspaces
+/data/
+entries.json
+backups/
+.entries-*.tmp
+.launchdeck.lock
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.log
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
