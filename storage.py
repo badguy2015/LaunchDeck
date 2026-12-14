@@ -46,19 +46,27 @@ class EntryStore:
     def __init__(self, root, directory=None):
         default = (root / "data").resolve()
         self.directory = default if directory is None else Path(directory).expanduser().resolve()
+        if self.directory in (root.resolve(), (root / "config").resolve()):
+            raise ValueError("请使用 data 或独立数据目录，不能将项目根目录或 config 用作数据目录")
         self.path = self.directory / "entries.json"
         self.backups = self.directory / "backups"
         self.lock = RLock()
         self.directory.mkdir(parents=True, exist_ok=True)
         self.backups.mkdir(exist_ok=True)
         with self.writer():
+            legacy = root / "entries.json"
+            migrate = self.directory == default and legacy.is_file()
             if self.path.exists():
                 self.read()
+                if migrate:
+                    # A legacy file can differ from the active configuration.
+                    # Keep it separate from the rotating restore points.
+                    archive = self.backups / f"legacy-{time.strftime('%Y%m%d-%H%M%S')}-{uuid4().hex[:8]}.json"
+                    legacy.rename(archive)
+                    logging.warning("已保留当前配置，旧版文件已归档至 %s", archive)
                 return
             if self.snapshots():
                 raise ValueError(f"{self.path} 缺失，请先从 {self.backups} 恢复")
-            legacy = root / "entries.json"
-            migrate = self.directory == default and legacy.is_file()
             source = legacy if migrate else root / "config" / "entries.example.json"
             raw = source.read_bytes()
             try:
@@ -68,6 +76,10 @@ class EntryStore:
             if migrate:
                 self.snapshot(raw)
             atomic_write(self.path, raw)
+            if migrate:
+                if self.path.read_bytes() != raw or legacy.read_bytes() != raw:
+                    raise ValueError("迁移时文件发生变化，已保留原件，请核对两份配置")
+                legacy.unlink()
 
     @contextmanager
     def writer(self):

@@ -4,11 +4,33 @@ entries.json
 backups/
 .entries-*.tmp
 .launchdeck.lock
+entries-*.json
+legacy-*.json
+LaunchDeck-*.zip
+LaunchDeck-before-*.json
+
+# Local credentials and environment overrides
+.env
+.env.*
+!.env.example
+*.key
+*.pfx
+*.p12
+*.pem
+
+# Python, tests and local tools
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
 .venv/
 venv/
 *.log
+*.tmp
+*.bak
 .idea/
 .vscode/
 Thumbs.db

@@ -21,15 +21,38 @@ class StorageTests(unittest.TestCase):
         self.private = dict(id="private", name="test", category="test", description="",
                             type="script", target="demo.py", order=0, pin=True, confirm=True)
         self.legacy.write_text(json.dumps([self.private]), encoding="utf-8-sig")
+        self.original = self.legacy.read_bytes()
 
     def test_migration_and_restart(self):
         store = EntryStore(self.root)
-        self.assertEqual(store.path.read_bytes(), self.legacy.read_bytes())
-        self.assertEqual(store.snapshots()[0].read_bytes(), self.legacy.read_bytes())
+        self.assertFalse(self.legacy.exists())
+        self.assertEqual(store.path.read_bytes(), self.original)
+        self.assertEqual(store.snapshots()[0].read_bytes(), self.original)
         self.assertEqual(store.read(), [self.private])
         store.update(lambda items: items.clear())
         self.assertEqual(EntryStore(self.root).read(), [])
         self.assertEqual(len(store.snapshots()), 2)
+
+    def test_archive_conflicting_legacy(self):
+        store = EntryStore(self.root)
+        self.legacy.write_bytes(b"[]")
+        EntryStore(self.root)
+        self.assertEqual(store.path.read_bytes(), self.original)
+        self.assertFalse(self.legacy.exists())
+        archive, = store.backups.glob("legacy-*.json")
+        self.assertEqual(archive.read_bytes(), b"[]")
+        self.assertEqual(len(store.snapshots()), 1)
+
+    def test_migration_failure_keeps_original(self):
+        with patch("storage.atomic_write", side_effect=PermissionError):
+            with self.assertRaises(PermissionError):
+                EntryStore(self.root)
+        self.assertEqual(self.legacy.read_bytes(), self.original)
+
+    def test_reserved_directories(self):
+        for directory in (self.root, self.root / "config"):
+            with self.assertRaises(ValueError):
+                EntryStore(self.root, directory)
 
     def test_fresh_and_custom(self):
         other = EntryStore(self.root, self.root / "独立 空间")
@@ -70,7 +93,7 @@ class StorageTests(unittest.TestCase):
         with patch.object(store, "snapshot", side_effect=PermissionError):
             with self.assertRaises(PermissionError):
                 store.update(lambda items: items.clear())
-        self.assertEqual(store.path.read_bytes(), self.legacy.read_bytes())
+        self.assertEqual(store.path.read_bytes(), self.original)
 
     def test_api_mutations(self):
         store = EntryStore(self.root)
